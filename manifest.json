@@ -1,0 +1,11 @@
+{
+  "name": "Sem Tempo, irmão!",
+  "short_name": "Sem Tempo!",
+  "description": "Pisa fundo e sai costurando no trânsito infinito!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1017",
+  "theme_color": "#161923"
+}

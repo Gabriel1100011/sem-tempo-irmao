@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#161923" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Sem Tempo, irmão!</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <main id="stage" aria-label="Pista de corrida">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- In-Game HUD -->
+      <header id="hud" class="hud hidden" aria-live="off">
+        <div class="hud-left">
+          <div class="hud-score"><span id="hud-score">0</span> <small>PTS</small></div>
+          <div class="hud-dist" id="hud-dist">0 m</div>
+        </div>
+
+        <div class="hud-center">
+          <div class="tod-pill" id="tod-pill">
+            <span id="tod-icon">🌇</span>
+            <span id="tod-label">Pôr do Sol</span>
+          </div>
+          <div class="night-bar-wrap hidden" id="night-bar-wrap" aria-label="Progresso até o amanhecer">
+            <div class="night-bar-fill" id="night-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-speed"><span id="hud-speed">102</span> <small>km/h</small></div>
+          <div class="hud-actions">
+            <span id="fps-badge" class="fps-badge hidden">120 FPS</span>
+            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pausar">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Streak & Phase Banners -->
+      <div id="streak-pill" class="streak-pill hidden">POR UM FIO ×2!</div>
+      <div id="phase-banner" class="phase-banner hidden">Horário de pico, irmão!</div>
+
+      <!-- First-Run Control Hint -->
+      <div id="control-hint" class="control-hint hidden">
+        ⬅️ Toca na esquerda &nbsp;•&nbsp; Toca na direita ➡️
+      </div>
+
+      <!-- Start Screen -->
+      <section id="screen-start" class="overlay">
+        <div class="overlay-top-bar">
+          <div class="record-pill">🏆 Recorde: <strong id="start-record">0</strong></div>
+          <button id="btn-open-settings-start" class="icon-btn" type="button" aria-label="Configurações">⚙️</button>
+        </div>
+
+        <div class="hero-block">
+          <div class="badge-tag">5 FAIXAS • PÔR DO SOL À MADRUGADA</div>
+          <h1 class="game-title">Sem Tempo,<br />irmão!</h1>
+          <p class="game-subtitle">Pisa fundo, costura o trânsito e sobreviva até amanhecer!</p>
+        </div>
+
+        <div class="car-picker">
+          <div class="section-label">ESCOLHE A NAVE</div>
+          <div class="car-grid" id="car-grid">
+            <button class="car-card active" data-car="uno_rebaixado" type="button">
+              <canvas class="car-preview" data-car-preview="uno_rebaixado" width="60" height="84"></canvas>
+              <span class="car-name">Uno Rebaixado</span>
+            </button>
+            <button class="car-card" data-car="fusca_velho" type="button">
+              <canvas class="car-preview" data-car-preview="fusca_velho" width="60" height="84"></canvas>
+              <span class="car-name">Fusca Velho</span>
+            </button>
+            <button class="car-card" data-car="caminhonete_80s" type="button">
+              <canvas class="car-preview" data-car-preview="caminhonete_80s" width="60" height="84"></canvas>
+              <span class="car-name">Caminhonete 80s</span>
+            </button>
+          </div>
+          <p class="car-tagline" id="car-tagline">Raspando no asfalto, sem escada!</p>
+        </div>
+
+        <div class="cta-stack">
+          <button id="btn-start" class="btn-primary" type="button">ACELERAR!</button>
+          <div class="quick-info" id="start-control-summary">Controle: Toque (Esq / Dir) • Som: Ligado</div>
+        </div>
+      </section>
+
+      <!-- Pause Screen -->
+      <section id="screen-pause" class="overlay overlay-dim hidden">
+        <div class="panel">
+          <h2>Calma lá, chefe!</h2>
+          <p class="panel-sub">Respira fundo que a pista não espera.</p>
+          <div class="panel-actions">
+            <button id="btn-resume" class="btn-primary" type="button">VOLTAR</button>
+            <button id="btn-open-settings-pause" class="btn-secondary" type="button">⚙️ CONFIGURAÇÕES</button>
+            <button id="btn-restart-pause" class="btn-ghost" type="button">RECOMEÇAR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Screen -->
+      <section id="screen-gameover" class="overlay overlay-dim hidden">
+        <div class="panel gameover-panel">
+          <div id="new-record-badge" class="new-record hidden">🔥 NOVO RECORDE!</div>
+          <h2 id="crash-headline">Deu ruim, irmão!</h2>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">PONTUAÇÃO</span>
+              <strong class="stat-value" id="go-score">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">DISTÂNCIA</span>
+              <strong class="stat-value" id="go-dist">0 m</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">VEL. MÁX</span>
+              <strong class="stat-value" id="go-maxspeed">102 km/h</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">POR UM FIO</span>
+              <strong class="stat-value" id="go-nearmiss">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">AMANHECERES</span>
+              <strong class="stat-value" id="go-dawns">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">RECORDE</span>
+              <strong class="stat-value" id="go-record">0</strong>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <button id="btn-retry" class="btn-primary" type="button">DE NOVO!</button>
+            <button id="btn-menu" class="btn-ghost" type="button">MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Modal -->
+      <section id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="panel settings-panel">
+          <h2 id="settings-title">Configurações</h2>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Controle na tela</strong>
+              <small>Toque (frame zero) ou Arraste contínuo</small>
+            </div>
+            <div class="segmented" role="group" aria-label="Modo de controle">
+              <button id="opt-ctrl-tap" class="seg-btn active" type="button">Toque</button>
+              <button id="opt-ctrl-swipe" class="seg-btn" type="button">Arraste</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Som do jogo</strong>
+              <small>Motor, buzinada e efeito de raspada</small>
+            </div>
+            <button id="opt-sound" class="toggle-btn active" type="button">Ligado</button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Mostrar FPS</strong>
+              <small>Medidor de quadros por segundo</small>
+            </div>
+            <button id="opt-fps" class="toggle-btn" type="button">Desligado</button>
+          </div>
+
+          <button id="btn-close-settings" class="btn-primary" type="button">FECHAR</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
